@@ -1,0 +1,37 @@
+{% extends "admin_base.html" %}
+{% block admin_content %}
+<div class="container mt-4">
+  <h1>Admin Dashboard</h1>
+  <div class="row">
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Total Users</h5>
+          <p class="card-text">{{ user_count }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Total Quizzes</h5>
+          <p class="card-text">{{ quiz_count }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Total Results</h5>
+          <p class="card-text">{{ result_count }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-4">
+  <a href="{{ url_for('admin_add_challenge') }}" class="btn btn-primary">Manage Challenges</a>
+  <a href="{{ url_for('admin_users') }}" class="btn btn-secondary">Manage Users</a>
+  <a href="{{ url_for('admin_jobs') }}" class="btn btn-info">Manage Placements</a>
+  </div>
+</div>
+{% endblock %}

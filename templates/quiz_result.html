@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }} - Quiz Results{% endblock title %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card quiz-result-card">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">{{ quiz.title }} - Results</h2>
+                </div>
+                <div class="card-body">
+                    <div class="result-summary mb-4">
+                        <div class="row">
+                            <div class="col-sm-6 mb-3">
+                                <div class="info-item">
+                                    <i class="fas fa-star"></i>
+                                    <span class="label">Score:</span>
+                                    <span class="value">{{ attempt.score or 0 }}/{{ quiz.total_marks }}</span>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 mb-3">
+                                <div class="info-item">
+                                    <i class="fas fa-trophy"></i>
+                                    <span class="label">Points Earned:</span>
+                                    <span class="value">{{ (attempt.score or 0) // 2 }}</span>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 mb-3">
+                                <div class="info-item">
+                                    <i class="fas fa-clock"></i>
+                                    <span class="label">Time Taken:</span>
+                                    <span class="value">{{ ((attempt.end_time - attempt.start_time).total_seconds() if attempt.end_time else 0) // 60 }} minutes</span>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 mb-3">
+                                <div class="info-item">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span class="label">Status:</span>
+                                    <span class="value {% if attempt.score and attempt.score >= quiz.passing_marks %}text-success{% else %}text-danger{% endif %}">
+                                        {% if attempt.score and attempt.score >= quiz.passing_marks %}Passed{% else %}Failed{% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="answers-section">
+                        <h4 class="section-title">Question Review</h4>
+                        {% for answer in attempt.answers %}
+                        <div class="answer-item mb-4">
+                            <div class="question-header d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="mb-0">Question {{ loop.index }}</h5>
+                                <span class="marks-badge {% if answer.marks_obtained > 0 %}bg-success{% else %}bg-danger{% endif %}">
+                                    {{ answer.marks_obtained or 0 }}/{{ answer.question.marks }}
+                                </span>
+                            </div>
+                            <div class="question-text mb-3">
+                                {{ answer.question.question_text }}
+                            </div>
+                            {% if answer.question.question_type == 'mcq' %}
+                            <div class="options-container">
+                                {% for option in answer.question.options %}
+                                <div class="option-item {% if option.id == answer.selected_option_id %}selected{% endif %} {% if option.is_correct %}correct{% endif %}">
+                                    {{ option.option_text }}
+                                    {% if option.id == answer.selected_option_id and option.is_correct %}
+                                    <i class="fas fa-check text-success"></i>
+                                    {% elif option.id == answer.selected_option_id and not option.is_correct %}
+                                    <i class="fas fa-times text-danger"></i>
+                                    {% elif option.is_correct %}
+                                    <i class="fas fa-check text-success"></i>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="descriptive-answer">
+                                <p class="mb-2"><strong>Your Answer:</strong></p>
+                                <div class="answer-text">{{ answer.descriptive_answer or 'No answer provided' }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="text-center mt-4">
+                        {% if completed_attempts < 3 %}
+                        <form action="{{ url_for('start_quiz', quiz_id=quiz.id) }}" method="post" class="d-inline-block me-2">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-redo me-2"></i>Retry Quiz ({{ completed_attempts }}/3 attempts used)
+                            </button>
+                        </form>
+                        {% else %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>You have completed all attempts for this quiz.
+                        </div>
+                        {% endif %}
+                        <a href="{{ url_for('quiz_contest') }}" class="btn btn-primary">
+                            <i class="fas fa-trophy me-2"></i>Back to Quiz Contest
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.quiz-result-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+.card-header {
+    border-radius: 15px 15px 0 0 !important;
+    padding: 1.5rem;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 10px;
+    height: 100%;
+}
+
+.info-item i {
+    font-size: 1.2rem;
+    color: #007bff;
+    margin-right: 10px;
+}
+
+.info-item .label {
+    font-weight: 600;
+    margin-right: 5px;
+    color: #2c3e50;
+}
+
+.info-item .value {
+    color: #6c757d;
+}
+
+.section-title {
+    color: #2c3e50;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #eee;
+}
+
+.answer-item {
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 1.5rem;
+}
+
+.marks-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    color: white;
+    font-size: 0.9rem;
+}
+
+.question-text {
+    font-size: 1.1rem;
+    color: #2c3e50;
+}
+
+.option-item {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.option-item.selected {
+    border: 2px solid #007bff;
+}
+
+.option-item.selected.correct {
+    border-color: #28a745;
+    background: rgba(40, 167, 69, 0.1);
+}
+
+.option-item.selected:not(.correct) {
+    border-color: #dc3545;
+    background: rgba(220, 53, 69, 0.1);
+}
+
+.option-item.correct:not(.selected) {
+    border: 2px solid #28a745;
+    background: rgba(40, 167, 69, 0.1);
+}
+
+.descriptive-answer {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+}
+
+.answer-text {
+    font-family: monospace;
+    white-space: pre-wrap;
+}
+
+.btn-primary {
+    padding: 0.8rem 2rem;
+    font-weight: 500;
+    border-radius: 30px;
+}
+</style>
+{% endblock content %} 

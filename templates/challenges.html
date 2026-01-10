@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Code Challenges{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Code Challenges</h1>
+    {% if not level %}
+    <div class="row justify-content-center">
+        <!-- Basic Level Card -->
+        <div class="col-md-3 mb-4">
+            <div class="challenge-level-card">
+                <div class="card-header basic-gradient">
+                    <h2 class="text-center mb-0">Basic Level</h2>
+                </div>
+                <div class="card-body text-center">
+                    <div class="icon-container mb-3">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <p class="description">Perfect for beginners! Start your coding journey with fundamental programming challenges.</p>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check text-success"></i> Simple algorithms</li>
+                        <li><i class="fas fa-check text-success"></i> Basic data structures</li>
+                        <li><i class="fas fa-check text-success"></i> Fundamental concepts</li>
+                    </ul>
+                    <a href="{{ url_for('challenges', level='basic') }}" class="btn btn-primary w-100">Start Basic Challenges</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Intermediate Level Card -->
+        <div class="col-md-3 mb-4">
+            <div class="challenge-level-card">
+                <div class="card-header intermediate-gradient">
+                    <h2 class="text-center mb-0">Intermediate Level</h2>
+                </div>
+                <div class="card-body text-center">
+                    <div class="icon-container mb-3">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                    <p class="description">Ready for more complex problems? Test your skills with intermediate challenges!</p>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check text-success"></i> Advanced algorithms</li>
+                        <li><i class="fas fa-check text-success"></i> Complex data structures</li>
+                        <li><i class="fas fa-check text-success"></i> Problem-solving patterns</li>
+                    </ul>
+                    <a href="{{ url_for('challenges', level='intermediate') }}" class="btn btn-primary w-100">Start Intermediate Challenges</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tough Level Card -->
+        <div class="col-md-3 mb-4">
+            <div class="challenge-level-card">
+                <div class="card-header tough-gradient">
+                    <h2 class="text-center mb-0">Tough Level</h2>
+                </div>
+                <div class="card-body text-center">
+                    <div class="icon-container mb-3">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <p class="description">For the coding experts! Tackle our most challenging problems.</p>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check text-success"></i> Complex algorithms</li>
+                        <li><i class="fas fa-check text-success"></i> Advanced optimization</li>
+                        <li><i class="fas fa-check text-success"></i> Real-world problems</li>
+                    </ul>
+                    <a href="{{ url_for('challenges', level='tough') }}" class="btn btn-primary w-100">Start Tough Challenges</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0 text-capitalize">{{ level }} Challenges</h2>
+                <a href="{{ url_for('challenges') }}" class="btn btn-secondary">Back to Levels</a>
+            </div>
+            {% if challenges_list and challenges_list|length > 0 %}
+            <ul class="list-group">
+                {% for challenge in challenges_list %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ challenge.title }}</strong>
+                        <div class="text-muted small">{{ challenge.description[:140] }}{% if challenge.description|length > 140 %}...{% endif %}</div>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-info mb-2">{{ challenge.points }} pts</span>
+                        <br>
+                        <a href="{{ url_for('challenge_detail', challenge_id=challenge.id) }}" class="btn btn-sm btn-outline-primary mt-1">View</a>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="alert alert-info">No challenges available for this level yet.</div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.challenge-level-card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    min-height: 320px;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    background: white;
+}
+
+.card-header {
+    padding: 1.25rem;
+    color: white;
+}
+
+.basic-gradient {
+    background: linear-gradient(45deg, #4b134f, #c94b4b);
+}
+
+.intermediate-gradient {
+    background: linear-gradient(45deg, #1a2a6c, #b21f1f);
+}
+
+.tough-gradient {
+    background: linear-gradient(45deg, #000428, #004e92);
+}
+
+.card-header h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.icon-container {
+    font-size: 2.25rem;
+    color: #1a2a6c;
+    margin: 0.75rem 0;
+}
+
+.description {
+    color: #666;
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.4;
+}
+
+.feature-list {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 1.5rem;
+    text-align: left;
+}
+
+.feature-list li {
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+    color: #444;
+}
+
+.feature-list li i {
+    margin-right: 8px;
+}
+
+.btn-primary {
+    background: linear-gradient(45deg, #1a2a6c, #b21f1f);
+    border: none;
+    padding: 0.75rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: transform 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+}
+
+h1 {
+    color: #1a2a6c;
+    font-weight: 700;
+    font-size: 2rem;
+}
+
+.card-body {
+    padding: 1.25rem;
+    flex: 1 1 auto;
+}
+</style>
+{% endblock %}

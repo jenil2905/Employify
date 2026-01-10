@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }} - Taking Quiz{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h3>{{ quiz.title }}</h3>
+            <div class="timer" id="timer">Time Remaining: <span id="time-remaining">Loading...</span></div>
+        </div>
+        <div class="card-body">
+            <form id="quiz-form" action="{{ url_for('submit_quiz', quiz_id=quiz.id, attempt_id=attempt.id) }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% for question in quiz.questions %}
+                <div class="question mb-4">
+                    <h5>Question {{ loop.index }}</h5>
+                    <p>{{ question.question_text }}</p>
+                    
+                    {% if question.question_type == 'mcq' %}
+                    <div class="options">
+                        {% for option in question.options %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" 
+                                   name="question_{{ question.id }}" 
+                                   id="option_{{ option.id }}"
+                                   value="{{ option.id }}"
+                                   required>
+                            <label class="form-check-label" for="option_{{ option.id }}">
+                                {{ option.option_text }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="form-group">
+                        <textarea class="form-control" 
+                                  name="question_{{ question.id }}"
+                                  rows="4"
+                                  placeholder="Type your answer here..."
+                                  required></textarea>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary">Submit Quiz</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+let timeRemaining = {{ time_remaining }};
+const timerElement = document.getElementById('time-remaining');
+let timerInterval;
+let csrfRefreshInterval;
+
+// Timer function
+function updateTimer() {
+    const minutes = Math.floor(timeRemaining / 60);
+    const seconds = timeRemaining % 60;
+    timerElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    
+    if (timeRemaining <= 0) {
+        clearInterval(timerInterval);
+        clearInterval(csrfRefreshInterval);
+        alert('Time is up! Your quiz will be submitted automatically.');
+        document.getElementById('quiz-form').submit();
+    } else {
+        timeRemaining--;
+    }
+}
+
+// Start timer
+timerInterval = setInterval(updateTimer, 1000);
+updateTimer();
+
+// Refresh CSRF token periodically to prevent expiration
+async function refreshCSRFToken() {
+    try {
+        const response = await fetch('/get_csrf_token');
+        if (!response.ok) throw new Error('Failed to refresh CSRF token');
+        const data = await response.json();
+        
+        // Update both the form token and the meta tag
+        document.querySelector('input[name="csrf_token"]').value = data.csrf_token;
+        document.querySelector('meta[name="csrf-token"]').setAttribute('content', data.csrf_token);
+    } catch (error) {
+        console.error('Error refreshing CSRF token:', error);
+    }
+}
+
+// Initial CSRF token refresh
+refreshCSRFToken();
+
+// Refresh token every 15 minutes (900000 ms)
+csrfRefreshInterval = setInterval(refreshCSRFToken, 900000);
+
+// Form submission handling
+document.getElementById('quiz-form').addEventListener('submit', function(e) {
+    clearInterval(timerInterval);
+    clearInterval(csrfRefreshInterval);
+});
+
+// Confirm before leaving page
+window.onbeforeunload = function() {
+    return "Are you sure you want to leave? Your quiz progress will be lost.";
+};
+</script>
+{% endblock %} 

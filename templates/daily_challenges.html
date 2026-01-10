@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Daily Challenges{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Daily Challenges</h1>
+    {% if challenges and challenges|length > 0 %}
+    <ul class="list-group">
+        {% for challenge in challenges %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+                <strong>{{ challenge.title }}</strong>
+                <div class="text-muted small">{{ challenge.description[:140] }}{% if challenge.description|length > 140 %}...{% endif %}</div>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-info mb-2">{{ challenge.points }} pts</span>
+                <br>
+                <a href="{{ url_for('daily_challenge_detail', challenge_id=challenge.id) }}" class="btn btn-sm btn-outline-primary mt-1">View</a>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="alert alert-info">No daily challenges available right now.</div>
+    {% endif %}
+</div>
+{% endblock %}

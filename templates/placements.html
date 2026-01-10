@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Placements{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h1>Placement Opportunities</h1>
+  <div class="row">
+    {% for job in jobs %}
+    <div class="col-md-6 mb-3">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">{{ job.title }} - {{ job.company }}</h5>
+          <p class="card-text">{{ job.description[:200] }}{% if job.description|length > 200 %}...{% endif %}</p>
+          <p class="mb-1"><strong>Location:</strong> {{ job.location }}</p>
+          <p class="mb-1"><strong>Experience Required:</strong> {{ job.experience_required }} years</p>
+          <p class="mb-1"><strong>Required Skills:</strong> {{ job.required_skills }}</p>
+          <div class="d-flex justify-content-between align-items-center">
+            <a href="{{ url_for('job_detail', job_id=job.id) }}" class="btn btn-sm btn-outline-primary">Details</a>
+            {% if current_user.is_authenticated %}
+              {% if applied[job.id] %}
+                <span class="badge bg-secondary">Applied</span>
+              {% else %}
+                <a href="{{ url_for('apply_job', job_id=job.id) }}" class="btn btn-sm btn-success">Apply</a>
+              {% endif %}
+            {% else %}
+              <a href="{{ url_for('login') }}" class="btn btn-sm btn-primary">Login to Apply</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

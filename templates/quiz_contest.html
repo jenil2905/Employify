@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Contest - Employify{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="display-4 mb-0">Quiz Contest</h1>
+                <div class="quiz-stats">
+                    <span class="badge bg-primary p-2 me-2">
+                        <i class="fas fa-star me-1"></i>Points: {{ current_user.points }}
+                    </span>
+                    <span class="badge bg-success p-2">
+                        <i class="fas fa-check-circle me-1"></i>Completed: {{ attempted_quiz_ids|length }}
+                    </span>
+                </div>
+            </div>
+            <p class="lead text-muted mt-2">Test your knowledge and earn points! Each quiz can be attempted up to 3 times.</p>
+        </div>
+    </div>
+
+    {% if not quiz_categories %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle me-2"></i>No quizzes available at the moment. Please check back later!
+    </div>
+    {% endif %}
+
+    {% for category, quizzes in quiz_categories.items() %}
+    <div class="category-section mb-5">
+        <h2 class="category-title mb-4">
+            <i class="fas fa-folder me-2"></i>{{ category }}
+        </h2>
+        <div class="row g-4">
+            {% for quiz in quizzes %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card quiz-card h-100">
+                    <div class="card-body">
+                        <div class="difficulty-badge 
+                            {% if quiz.difficulty_level == 'easy' %}bg-success{% endif %}
+                            {% if quiz.difficulty_level == 'medium' %}bg-warning{% endif %}
+                            {% if quiz.difficulty_level == 'hard' %}bg-danger{% endif %}">
+                            {{ quiz.difficulty_level|title }}
+                        </div>
+                        <h5 class="card-title mb-3">{{ quiz.title }}</h5>
+                        <p class="card-text text-muted">{{ quiz.description|truncate(100) }}</p>
+                        <div class="quiz-meta mb-3">
+                            <span class="me-3"><i class="fas fa-clock me-1"></i>{{ quiz.duration_minutes }} mins</span>
+                            <span><i class="fas fa-star me-1"></i>{{ quiz.total_marks }} marks</span>
+                        </div>
+                        {% if quiz.id in attempted_quiz_ids %}
+                        <div class="quiz-status mb-3">
+                            <div class="completed-badge">
+                                <i class="fas fa-check-circle me-1"></i>Completed
+                            </div>
+                            <div class="score-badge mt-2">
+                                <i class="fas fa-trophy me-1"></i>Best Score: {{ user_scores.get(quiz.id, 0) }}/{{ quiz.total_marks }}
+                                {% if user_scores.get(quiz.id, 0) >= quiz.passing_marks %}
+                                <span class="text-success">(Passed)</span>
+                                {% else %}
+                                <span class="text-danger">(Failed)</span>
+                                {% endif %}
+                            </div>
+                            <div class="attempts-badge mt-1">
+                                <i class="fas fa-redo me-1"></i>Attempts: {{ attempts_count.get(quiz.id, 0) }}/3
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pt-0">
+                        <a href="{{ url_for('quiz_detail', quiz_id=quiz.id) }}" class="btn btn-primary w-100">
+                            {% if quiz.id in attempted_quiz_ids %}
+                                {% if attempts_count.get(quiz.id, 0) < 3 %}
+                                    Retry Quiz
+                                {% else %}
+                                    View Results
+                                {% endif %}
+                            {% else %}
+                                Start Quiz
+                            {% endif %}
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+.quiz-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+}
+
+.quiz-card:hover {
+    transform: translateY(-5px);
+}
+
+.difficulty-badge {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.quiz-status {
+    background: #f8f9fa;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.completed-badge {
+    color: #28a745;
+    font-weight: 600;
+}
+
+.score-badge {
+    color: #2c3e50;
+    font-size: 0.9rem;
+}
+
+.attempts-badge {
+    color: #6c757d;
+    font-size: 0.85rem;
+}
+
+.quiz-meta {
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
+.category-title {
+    color: #2c3e50;
+    font-weight: 600;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #eee;
+}
+
+.quiz-stats .badge {
+    font-size: 0.9rem;
+}
+
+.card-title {
+    color: #2c3e50;
+    font-weight: 600;
+    margin-right: 60px;
+}
+
+.btn-primary {
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-weight: 500;
+}
+
+.alert {
+    border-radius: 10px;
+    border: none;
+}
+</style>
+{% endblock %} 
